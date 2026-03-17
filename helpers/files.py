@@ -486,6 +486,11 @@ def move_dir(old_path: str, new_path: str):
 
     try:
         os.rename(abs_old, abs_new)
+    except OSError:
+        try:
+            shutil.move(abs_old, abs_new)
+        except Exception:
+            pass  # suppress all errors, keep behavior consistent
     except Exception:
         pass  # suppress all errors, keep behavior consistent
 
