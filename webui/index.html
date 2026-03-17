@@ -28,6 +28,15 @@
         globalThis.safeCall = function (name, ...args) {
             if (window[name]) window[name](...args)
         }
+
+        // Shim: set fetchApi before ES modules evaluate so stores that capture
+        // `globalThis.fetchApi || globalThis.fetch` at module load time (e.g. scheduler-store.js)
+        // get a URL-normalising function instead of raw fetch.
+        // index.js overwrites this with the full CSRF-aware implementation after it loads.
+        globalThis.fetchApi = async function (url, request) {
+            const normalized = "/api/" + String(url).replace(/^\/*(api\/)?/, "");
+            return fetch(normalized, request);
+        };
     </script>
 
     <script type="module" src="index.js"></script>
